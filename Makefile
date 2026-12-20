@@ -305,8 +305,8 @@ ABOUT.txt: FORCE
 
 FORCE:
 
-WNAME = avr-gcc-$(GCC_VERSION)_$(shell date -u +'%F')_mingw32
-HNAME = avr-gcc-$(GCC_VERSION)_$(shell date -u +'%F')_x86_64
+WNAME = avr-gcc-$(GCC_VERSION)_$(shell date -u +'%F')_$(HOST_W32)
+HNAME = avr-gcc-$(GCC_VERSION)_$(shell date -u +'%F')_$(BUILD)
 
 deploy-w32: ABOUT.txt
 	if test -d "$(PATCHES)"; then \
