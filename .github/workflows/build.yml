@@ -1,0 +1,50 @@
+name: avr_gcc_toolchain
+
+on:
+  workflow_dispatch
+  
+jobs:
+  build:
+    name: build (${{ matrix.config.os }}, ${{ matrix.config.arch }})
+    runs-on:
+      debian-latest
+    strategy:
+      matrix:
+        - os: Linux
+          arch: x86_64-pc-linux-gnu
+          target: native
+          
+        - os: Linux
+          arch: aarch64-linux-gnu
+          target: w32
+          extra: "HOST_W32=aarch64-linux-gnu"
+          
+        - os: Windows
+          arch: i686-w64-mingw32
+          target: w32
+
+    steps:
+    - name: Install prerequisites
+      run: >-
+        sudo apt update
+        sudo apt-get install -y --no-install-recommends build-essential flex bison python3 autoconf automake 
+        sudo apt-get install -y --no-install-recommends git wget ca-certificates patch 
+        sudo apt-get install -y --no-install-recommends libgmp-dev libmpfr-dev libmpc-dev texinfo
+        sudo apt-get install -y --no-install-recommends binutils-mingw-w64-i686 g++-mingw-w64-i686
+        sudo apt-get install -y --no-install-recommends binutils-gold-aarch64-linux-gnu g++-aarch64-linux-gnu libc6-dev-arm64-cross
+
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Build 
+      run: |
+          make HTML=0 ${{ matrix.extra }} install-${{ matrix.target }}
+          make HTML=0 ${{ matrix.extra }} deploy-${{ matrix.target }}
+          make clean-${{ matrix.target }}
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        if-no-files-found: error
+        name: toolchain-${{ matrix.arch }}
+        path: avr-gcc*${{ matrix.arch }}*
