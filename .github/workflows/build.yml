@@ -5,7 +5,7 @@ on:
   
 jobs:
   build:
-    name: build (${{ matrix.config.os }}, ${{ matrix.config.arch }})
+    name: build
     runs-on:
       debian-latest
     strategy:
