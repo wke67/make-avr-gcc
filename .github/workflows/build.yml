@@ -7,7 +7,7 @@ jobs:
   build:
     name: build
     runs-on:
-      debian-latest
+      ubuntu-latest
     strategy:
       matrix:
         config:
